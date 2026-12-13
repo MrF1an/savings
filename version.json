@@ -1,8 +1,8 @@
 {
  "files": {
-  "index.html": "2.2",
+  "index.html": "2.3",
   "sw.js": "2.0",
-  "manifest.webmanifest": "1.0",
+  "manifest.webmanifest": "1.1",
   "icon-192.png": "1.0",
   "icon-512.png": "1.0"
  }

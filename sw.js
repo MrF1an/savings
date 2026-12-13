@@ -1,4 +1,4 @@
-const V='savings-v2',LOCAL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='savings-v3',LOCAL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 const EXT=['https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js','https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.wasm',
 'https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(LOCAL);

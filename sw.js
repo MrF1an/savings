@@ -1,8 +1,8 @@
-const V='savings-v4',LOCAL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='savings-v5',LOCAL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 const EXT=['https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js','https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.wasm',
 'https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(LOCAL);
-await Promise.allSettled(EXT.map(u=>c.add(u)));self.skipWaiting()})())});
+await Promise.allSettled(EXT.map(u=>c.add(u)))})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V)await caches.delete(k);await clients.claim()})())});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
@@ -15,3 +15,4 @@ self.addEventListener('fetch',e=>{
     if(hit){e.waitUntil(net);return hit}
     return (await net)||(e.request.mode==='navigate'?c.match('index.html'):Response.error());
   })())});
+self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});

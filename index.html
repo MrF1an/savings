@@ -170,7 +170,7 @@ input:focus{outline:0;border-color:var(--a)}
   <div class="cal" id="cal"></div>
   <label>أو أدخل مبلغًا يدويًا</label>
   <input id="man" type="number" inputmode="decimal" placeholder="المبلغ">
-  <label>التاريخ</label><input type="date" id="dt">
+  <label>التاريخ</label><input type="hidden" id="dt">
   <div class="hd" id="dtH" style="display:none"><select id="dtD"></select><select id="dtM"></select><select id="dtY"></select></div>
   <label>ملاحظة (اختياري)</label><input id="note" placeholder="مثال: راتب، مكافأة">
   <button class="btn" id="doAdd">إضافة</button>
@@ -182,7 +182,7 @@ input:focus{outline:0;border-color:var(--a)}
   <h2>تعديل المبلغ</h2>
   <div class="seg" id="edType"><button data-v="net">💳 شبكة</button><button data-v="cash">💵 كاش</button></div>
   <label>المبلغ</label><input id="edAmt" type="number" inputmode="decimal">
-  <label>التاريخ</label><input id="edDt" type="date">
+  <label>التاريخ</label><input id="edDt" type="hidden">
   <div class="hd" id="edDtH" style="display:none"><select id="edDtD"></select><select id="edDtM"></select><select id="edDtY"></select></div>
   <label>ملاحظة</label><input id="edNote">
   <button class="btn" id="edSave">حفظ التعديل</button>
@@ -283,15 +283,17 @@ function hToG(y,m,d){let t=Date.UTC(Math.round(y*.970229+621.5774),0,1,12);
     const df=Math.round((p.year-y)*354.367+(p.month-m)*29.53+(p.day-d));t-=(df||(p.month!==m?(p.month>m?1:-1):(p.day>d?1:-1)))*864e5}
   return new Date(t).toISOString().slice(0,10)}
 const mlen=(y,m)=>hparts(Date.parse(hToG(y,m,29)+'T12:00:00Z')+864e5).month===m?30:29;
+const GM=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
-function fillH(id,y,m,d){const cy=gToH(today()).year,a=Math.min(y,cy-25),b=Math.max(y,cy+1),len=mlen(y,m);let o='';
+function fillH(id,y,m,d){const g=CAL==='gregory',cy=g?+today().slice(0,4):gToH(today()).year,a=Math.min(y,cy-25),b=Math.max(y,cy+1),len=g?new Date(y,m,0).getDate():mlen(y,m);let o='';
   for(let i=b;i>=a;i--)o+=`<option value="${i}">${i}</option>`;$('#'+id+'Y').innerHTML=o;
-  $('#'+id+'M').innerHTML=HM.map((n,i)=>`<option value="${i+1}">${n} (${i+1})</option>`).join('');
+  $('#'+id+'M').innerHTML=(g?GM:HM).map((n,i)=>`<option value="${i+1}">${n} (${i+1})</option>`).join('');
   o='';for(let i=1;i<=len;i++)o+=`<option value="${i}">${i}</option>`;$('#'+id+'D').innerHTML=o;
   $('#'+id+'Y').value=y;$('#'+id+'M').value=m;$('#'+id+'D').value=Math.min(d,len)}
-const writeH=id=>{$('#'+id).value=hToG(+$('#'+id+'Y').value,+$('#'+id+'M').value,+$('#'+id+'D').value)};
-function applyCalUI(){['dt','edDt'].forEach(id=>{const h=CAL!=='gregory';$('#'+id).style.display=h?'none':'';$('#'+id+'H').style.display=h?'flex':'none';
-  if(h){const g=gToH($('#'+id).value||today());fillH(id,g.year,g.month,g.day)}})}
+const writeH=id=>{const y=+$('#'+id+'Y').value,m=+$('#'+id+'M').value,d=+$('#'+id+'D').value,p=n=>String(n).padStart(2,'0');
+  $('#'+id).value=CAL==='gregory'?y+'-'+p(m)+'-'+p(d):hToG(y,m,d)};
+function applyCalUI(){['dt','edDt'].forEach(id=>{$('#'+id+'H').style.display='flex';const v=$('#'+id).value||today();
+  const g=CAL==='gregory'?{year:+v.slice(0,4),month:+v.slice(5,7),day:+v.slice(8,10)}:gToH(v);fillH(id,g.year,g.month,g.day)})}
 const syncCal=()=>document.querySelectorAll('#calSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===CAL));
 function render(){
   const goal=setting('goal'),prev=setting('prev'),net=sum('net'),cash=sum('cash'),tot=net+cash,all=tot+prev;

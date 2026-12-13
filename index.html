@@ -268,8 +268,12 @@ function undoToast(row){const t=$('#toast');clearTimeout(window._ut);
 const DF={day:'numeric',month:'long',year:'numeric'};
 let CAL='gregory';try{CAL=localStorage.getItem('sv_cal')||'gregory'}catch(e){}
 const LOC=()=>'ar-SA-u-ca-'+CAL+'-nu-latn';
-const dt=(d,o)=>new Date(d+'T12:00:00').toLocaleDateString(LOC(),o);
-const mk=d=>dt(d,{month:'long',year:'numeric'})+' ('+dt(d,{month:'numeric'})+')';
+const dt=(d,o)=>{const x=new Date(d+'T12:00:00');
+  if(o.month==='long'||o.month==='short'){const n=x.toLocaleDateString(LOC(),{month:'numeric'});
+    return new Intl.DateTimeFormat(LOC(),o).formatToParts(x).map(p=>p.type==='month'?p.value+' ('+n+')':p.value).join('')}
+  return x.toLocaleDateString(LOC(),o)};
+const isoLoc=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mk=d=>dt(d,{month:'long',year:'numeric'});
 const HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
 const hparts=t=>{const o={};HF.formatToParts(t).forEach(p=>{if(p.type==='year'||p.type==='month'||p.type==='day')o[p.type]=parseInt(p.value)});return o};
 const gToH=g=>hparts(Date.parse(g+'T12:00:00Z'));
@@ -299,7 +303,7 @@ function render(){
   const days=first?Math.max(1,Math.round((new Date(today())-new Date(first))/864e5)+1):1,avg=first?tot/days:0;
   $('#stAvg').innerHTML=R(avg);$('#stMon').innerHTML=R(mon);
   if(goal>0&&all>=goal)$('#stEta').textContent='🎉 تحقق الهدف';
-  else if(avg>0){const n=Math.ceil((goal-all)/avg),d=new Date();d.setDate(d.getDate()+n);$('#stEta').textContent=d.toLocaleDateString(LOC(),DF)+' (≈ '+fmt(n)+' يوم)'}
+  else if(avg>0){const n=Math.ceil((goal-all)/avg),d=new Date();d.setDate(d.getDate()+n);$('#stEta').textContent=dt(isoLoc(d),DF)+' (≈ '+fmt(n)+' يوم)'}
   else $('#stEta').textContent='أضف مبالغ لحساب التوقع';
   if(!$('#page').classList.contains('on'))return;
   renderList();

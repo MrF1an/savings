@@ -1,0 +1,9 @@
+{
+ "files": {
+  "index.html": "2.1",
+  "sw.js": "2.0",
+  "manifest.webmanifest": "1.0",
+  "icon-192.png": "1.0",
+  "icon-512.png": "1.0"
+ }
+}

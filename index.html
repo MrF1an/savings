@@ -55,6 +55,13 @@ input::placeholder{color:var(--mut);opacity:.8}
 .item .chev{position:static}
 .hd{gap:8px}.hd select{flex:1;min-width:0;background:var(--card2);color:var(--txt);border:2px solid transparent;border-radius:14px;padding:13px 6px;font:inherit;font-size:16px}
 .hd select:focus{outline:0;border-color:var(--a)}.hd select:nth-child(2){flex:1.7}
+.un{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-24px);opacity:0;pointer-events:none;z-index:40;width:min(92%,340px);background:var(--card);border:1px solid color-mix(in srgb,var(--b) 45%,transparent);border-radius:20px;padding:12px 16px;box-shadow:0 14px 36px rgba(0,0,0,.35);transition:.35s}
+.un.on{opacity:1;transform:translate(-50%,0)}
+.un .uh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.un .uh i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g3))}
+.un .uh b{font-size:15px}
+.un .ur{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--mut) 22%,transparent)}
+.un .ur span{color:var(--mut)}.un .ur bdi{font-weight:700;color:var(--txt)}
 .ver{text-align:center;color:var(--mut);font-size:12px;margin-top:12px}
 .toast.act{pointer-events:auto}
 .toast button{background:var(--a);color:#fff;border:0;border-radius:20px;padding:5px 14px;font:inherit;font-weight:700;margin-inline-start:10px;cursor:pointer}
@@ -133,7 +140,6 @@ input:focus{outline:0;border-color:var(--a)}
 <div class="bar"><h1>💰 حاسبة الادخار</h1><button class="ib" id="gear">⚙️</button></div>
 
 <div class="wrap">
-  <div class="bk" id="upd" hidden><div class="ic">🔄</div><div class="tx"><b>تحديث جديد متاح</b><span>اضغط لتحديث التطبيق إلى آخر نسخة.</span></div><div class="ac"><button class="go" id="updGo">تحديث الآن</button></div></div>
   <div class="bk" id="bk" hidden><div class="ic">💾</div><div class="tx"><b>نسخة احتياطية</b><span>مضى وقت على آخر نسخة. صدّر بياناتك لحمايتها من الضياع.</span></div><div class="ac"><button class="go" id="bkGo">تصدير الآن</button><button class="x" id="bkX">لاحقًا</button></div></div>
   <div class="hero">
     <small>الهدف</small>
@@ -202,19 +208,19 @@ input:focus{outline:0;border-color:var(--a)}
   <label>الموجود سابقًا قبل تاريخ بدء الادخار (ريال)</label><input id="sPrev" type="number" inputmode="decimal">
   <button class="btn" id="sSave">حفظ</button>
   <button class="btn alt" id="inst" style="display:none">📲 تثبيت التطبيق على الجهاز</button>
-  <button class="btn alt" id="chk">🔄 التحقق من التحديث</button>
   <button class="btn alt" id="exp">⬇️ تصدير البيانات</button>
   <button class="btn alt" id="impBtn">⬆️ استعادة البيانات</button>
   <input type="file" id="impFile" hidden>
   <button class="btn alt" id="reset" style="color:var(--d)">🗑 تصفير جميع البيانات</button>
   <button class="btn alt" id="setClose">إغلاق</button>
-  <div class="ver">الإصدار 5</div>
+  <div class="ver" id="ver"></div>
 </div></div>
 
 <!-- history page -->
 <div class="page" id="page"><div class="bar"><h1 id="pTitle"></h1><button class="ib" id="back">✕</button></div>
   <div class="wrap"><div class="sum"><span>المجموع</span><b id="pSum"></b></div><div id="list"></div></div>
 </div>
+<div class="un" id="un"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -346,10 +352,6 @@ function build(){
   ['dt','edDt'].forEach(id=>{const f=()=>{fillH(id,+$('#'+id+'Y').value,+$('#'+id+'M').value,+$('#'+id+'D').value);writeH(id)};
     $('#'+id+'Y').onchange=f;$('#'+id+'M').onchange=f;$('#'+id+'D').onchange=()=>writeH(id)});
   $('#calSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;CAL=b.dataset.v;try{localStorage.setItem('sv_cal',CAL)}catch(x){}syncCal();applyCalUI();render()};
-  $('#updGo').onclick=()=>{wantRl=true;const w=swReg&&swReg.waiting;if(w)w.postMessage('SKIP_WAITING');else location.reload()};
-  $('#chk').onclick=async()=>{if(!swReg)return toast('التحديث غير متاح في هذا الوضع');toast('جارٍ التحقق…');
-    try{await swReg.update()}catch(x){}
-    setTimeout(()=>{if(swReg.waiting){close('#setBg');showUpd()}else toast('أنت على آخر نسخة ✓')},1500)};
   $('#modeSeg').onclick=e=>{const b=e.target.closest('button');if(b)applyTheme(b.dataset.v,document.documentElement.dataset.p,true)};
   $('#pals').onclick=e=>{const b=e.target.closest('button');if(b)applyTheme(document.documentElement.dataset.m,b.dataset.p,true)};
   $('#cal').innerHTML=DENOMS.map(([v,k,c])=>`<button style="background:${c}" data-v="${v}">${v}<small>${k}</small></button>`).join('');
@@ -360,7 +362,7 @@ function build(){
     document.querySelectorAll('#typeSeg button').forEach(x=>x.classList.toggle('on',x===b))};
   $('#add').onclick=()=>{$('#dt').value=today();applyCalUI();sel=null;$('#man').value='';updSel();open('#addBg')};
   $('#addClose').onclick=()=>close('#addBg');
-    $('#gear').onclick=()=>{$('#sGoal').value=setting('goal');$('#sPrev').value=setting('prev');open('#setBg')};
+    $('#gear').onclick=()=>{updVer();$('#sGoal').value=setting('goal');$('#sPrev').value=setting('prev');open('#setBg')};
   $('#setClose').onclick=()=>close('#setBg');
   $('#sSave').onclick=()=>{
     db.run("INSERT OR REPLACE INTO settings VALUES('goal',?),('prev',?)",[Math.round((parseFloat($('#sGoal').value)||0)*100),Math.round((parseFloat($('#sPrev').value)||0)*100)]);
@@ -418,16 +420,38 @@ function build(){
     e.target.value='';
   };
 }
-let swReg=null,wantRl=false;
-const showUpd=()=>{$('#upd').hidden=false};
+let swReg=null,wantRl=false,lastChk=0;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
-  navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;
-    if(r.waiting&&navigator.serviceWorker.controller)showUpd();
-    r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpd()})});
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+  navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
   let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wantRl&&!rl){rl=true;location.reload()}});
 }
-initDb().then(()=>{build();render();
+const esc=x=>String(x).replace(/[<>&"]/g,'');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function purgeLocal(){try{for(const k of await caches.keys()){const c=await caches.open(k);for(const q of await c.keys())if(new URL(q.url).origin===location.origin)await c.delete(q)}}catch(e){}}
+async function checkUpdate(){
+  if(!navigator.onLine||Date.now()-lastChk<6e5)return;lastChk=Date.now();
+  try{
+    const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).files;if(!v)return;
+    const old=JSON.parse(localStorage.getItem('sv_vers')||'null');
+    localStorage.setItem('sv_vers',JSON.stringify(v));
+    if(!old)return;
+    const ch=Object.keys(v).filter(f=>old[f]!==v[f]);if(!ch.length)return;
+    localStorage.setItem('sv_notice',JSON.stringify(ch.map(f=>[f,old[f]||'—',v[f]])));
+    await purgeLocal();
+    if(!swReg&&navigator.serviceWorker)swReg=(await navigator.serviceWorker.getRegistration())||null;
+    let w=null;
+    if(swReg){try{await swReg.update()}catch(e){}for(let i=0;i<20&&!swReg.waiting&&swReg.installing;i++)await wait(250);w=swReg.waiting}
+    if(w){wantRl=true;w.postMessage('SKIP_WAITING')}else location.reload();
+  }catch(e){}
+}
+function showNotice(){
+  try{const n=JSON.parse(localStorage.getItem('sv_notice')||'null');if(!n)return;localStorage.removeItem('sv_notice');
+    $('#un').innerHTML='<div class="uh" style="margin:0"><i>✓</i><b>تم تحديث التطبيق</b></div>';
+    $('#un').classList.add('on');setTimeout(()=>$('#un').classList.remove('on'),3000)}catch(e){}
+}
+function updVer(){try{const v=JSON.parse(localStorage.getItem('sv_vers')||'null');$('#ver').textContent=v?Object.entries(v).map(([f,x])=>f.replace(/\.(html|js|png|webmanifest)$/,'')+' '+x).join(' • '):''}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+initDb().then(()=>{build();render();showNotice();checkUpdate();
   try{const le=+localStorage.getItem('sv_lastExp')||0,sn=+localStorage.getItem('sv_snooze')||0;
     $('#bk').hidden=!(sum('all')>0&&Date.now()-le>14*864e5&&Date.now()>sn);
     $('#bkGo').onclick=()=>{$('#exp').click();$('#bk').hidden=true};

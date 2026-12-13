@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حاسبة الادخار</title>
-<meta name="theme-color" content="#0f1226">
+<meta name="theme-color" content="#010413">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var m='dark',p='orig';try{m=localStorage.getItem('sv_mode')||m;p=localStorage.getItem('sv_pal')||p}catch(e){}
+<script>(function(){var m='dark',p='ink';try{m=localStorage.getItem('sv_mode')||m;p=localStorage.getItem('sv_pal')||p}catch(e){}
 document.documentElement.dataset.m=m;document.documentElement.dataset.p=p})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,15 +19,18 @@ document.documentElement.dataset.m=m;document.documentElement.dataset.p=p})()</s
 :root{--r:22px}
 [data-p=orig]{--a:#7c5cff;--b:#00d4b4;--c:#ffb547;--d:#ff6b9a;--g1:#7c5cff;--g2:#4b6bff;--g3:#00d4b4;--d1:#7c5cff;--d2:#4b6bff;--d3:#00a8e8;--d4:#00b894;--d5:#e17055;--d6:#d63a82;--d7:#8e7cc3;--d8:#6c7aa8}
 [data-p=men]{--a:#3b82f6;--b:#14b8a6;--c:#f59e0b;--d:#6366f1;--g1:#1d4ed8;--g2:#0ea5e9;--g3:#14b8a6;--d1:#1d4ed8;--d2:#2563eb;--d3:#0284c7;--d4:#0d9488;--d5:#b45309;--d6:#4338ca;--d7:#475569;--d8:#64748b}
+[data-p=ink]{--a:#3b74f0;--b:#5cc8ff;--c:#9fb4ff;--d:#7aa2ff;--g1:#0a1a52;--g2:#1b46c8;--g3:#2f8fe0;--d1:#0f2a7a;--d2:#1b46c8;--d3:#2f6fe0;--d4:#2f8fe0;--d5:#4aa3c8;--d6:#5a6fb0;--d7:#6b7a99;--d8:#8a97b3}
 [data-p=women]{--a:#c8708f;--b:#b497d6;--c:#e8a598;--d:#d98ba6;--g1:#c8708f;--g2:#b98bc9;--g3:#e3a3b4;--d1:#c8708f;--d2:#b98bc9;--d3:#9e8ad4;--d4:#d98ba6;--d5:#e8a598;--d6:#c47fb0;--d7:#a79bc7;--d8:#d6a1b4}
 [data-p=navy]{--a:#3f63b8;--b:#d4af6a;--c:#e2bd78;--d:#7b97dc;--g1:#16306b;--g2:#24489a;--g3:#a8864a;--d1:#1b3a78;--d2:#27499a;--d3:#3a5fb0;--d4:#5578c0;--d5:#b8934a;--d6:#a07c3b;--d7:#6e7f9e;--d8:#8a96ae}
 [data-m=dark][data-p=orig]{--bg:#0f1226;--card:#1a1e3a;--card2:#23284d;--barbg:rgba(15,18,38,.85)}
 [data-m=dark][data-p=men]{--bg:#0b1220;--card:#131c2e;--card2:#1b2740;--barbg:rgba(11,18,32,.85)}
+[data-m=dark][data-p=ink]{--bg:#010413;--card:#0a1230;--card2:#131f48;--barbg:rgba(1,4,19,.9);--mut:#8fa0c8}
 [data-m=dark][data-p=women]{--bg:#211620;--card:#2d1f2b;--card2:#3a2a37;--barbg:rgba(33,22,32,.86);--mut:#bba5b6}
 [data-m=dark][data-p=navy]{--bg:#0a1426;--card:#121f38;--card2:#1b2b4d;--barbg:rgba(10,20,38,.88)}
 [data-m=dark]{--txt:#f4f5ff;--mut:#9aa0c7}
 [data-m=light][data-p=orig]{--bg:#f1f0ff;--card:#fff;--card2:#ebe9fb;--barbg:rgba(241,240,255,.88)}
 [data-m=light][data-p=men]{--bg:#eef2f7;--card:#fff;--card2:#e5ebf4;--barbg:rgba(238,242,247,.88)}
+[data-m=light][data-p=ink]{--bg:#f2f5fb;--card:#fff;--card2:#e5eaf5;--barbg:rgba(242,245,251,.92);--txt:#050b24;--mut:#5d6b8f}
 [data-m=light][data-p=women]{--bg:#fdf4f6;--card:#fff;--card2:#f8e8ee;--barbg:rgba(253,244,246,.9);--txt:#3b2030;--mut:#9a7488}
 [data-m=light][data-p=navy]{--bg:#eef1f8;--card:#fff;--card2:#e2e8f4;--barbg:rgba(238,241,248,.9);--txt:#0f1b33;--mut:#62708f}
 [data-m=light]{--txt:#1e1b3a;--mut:#6f6b8f}
@@ -40,8 +43,6 @@ input::placeholder{color:var(--mut);opacity:.8}
 [data-m=light] .seg button.on,[data-m=light] .btn{color:#fff}
 [data-m=light] .btn.alt{color:var(--txt)}
 [data-m=light] #reset{color:#c2185b}
-.card[data-t]::after{content:"‹";position:absolute;inset-inline-end:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--card2);color:var(--mut);display:grid;place-items:center;font-size:22px;line-height:1;padding-bottom:3px}
-.item .ed{width:28px;height:28px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:13px}
 .bk{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:12px 14px;margin:2px 0 14px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.14)}
 .bk[hidden]{display:none}
 .bk .ic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 22%,transparent)}
@@ -49,6 +50,9 @@ input::placeholder{color:var(--mut);opacity:.8}
 .bk .ac{display:flex;flex-direction:column;gap:6px}
 .bk button{border:0;border-radius:11px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .bk .go{background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff}.bk .x{background:var(--card2);color:var(--mut)}
+.chev{position:absolute;inset-inline-end:12px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none}
+.chev::after{content:"";width:6px;height:6px;border:solid var(--mut);border-width:2px 2px 0 0;border-radius:1px;transform:translateX(1.5px) rotate(-135deg)}
+.item .chev{position:static}
 .toast.act{pointer-events:auto}
 .toast button{background:var(--a);color:#fff;border:0;border-radius:20px;padding:5px 14px;font:inherit;font-weight:700;margin-inline-start:10px;cursor:pointer}
 .mon{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 4px;font-weight:800;font-size:16px}
@@ -135,9 +139,9 @@ input:focus{outline:0;border-color:var(--a)}
   </div>
   <div class="grid">
     <div class="card static wide" style="--k:var(--mut)"><div class="t">🏦 الموجود سابقًا (قبل بدء الادخار)</div><div class="v" id="prev" style="color:var(--txt)"></div></div>
-    <div class="card" style="--k:var(--a)" data-t="net"><div class="t">💳 مدخر شبكة</div><div class="v" id="net"></div></div>
-    <div class="card" style="--k:var(--c)" data-t="cash"><div class="t">💵 مدخر كاش</div><div class="v" id="cash"></div></div>
-    <div class="card wide" style="--k:var(--b)" data-t="all"><div class="t">📊 الإجمالي</div>
+    <div class="card" style="--k:var(--a)" data-t="net"><i class="chev"></i><div class="t">💳 مدخر شبكة</div><div class="v" id="net"></div></div>
+    <div class="card" style="--k:var(--c)" data-t="cash"><i class="chev"></i><div class="t">💵 مدخر كاش</div><div class="v" id="cash"></div></div>
+    <div class="card wide" style="--k:var(--b)" data-t="all"><i class="chev"></i><div class="t">📊 الإجمالي</div>
       <div class="two"><div><span>بدون المبلغ السابق</span><b id="tot"></b></div><div><span>مع المبلغ السابق</span><b id="totp"></b></div></div>
     </div>
     <div class="card static wide" style="--k:var(--c)"><div class="t">📈 الإحصائيات</div>
@@ -180,6 +184,7 @@ input:focus{outline:0;border-color:var(--a)}
   <div class="seg" id="modeSeg"><button data-v="light">☀️ فاتح</button><button data-v="dark">🌙 داكن</button></div>
   <label>الألوان</label>
   <div class="pals" id="pals">
+    <button data-p="ink" aria-label="كحلي داكن" style="background:linear-gradient(135deg,#010413,#2f8fe0)"></button>
     <button data-p="orig" aria-label="بنفسجي" style="background:linear-gradient(135deg,#7c5cff,#00d4b4)"></button>
     <button data-p="men" aria-label="أزرق" style="background:linear-gradient(135deg,#1d4ed8,#14b8a6)"></button>
     <button data-p="navy" aria-label="كحلي" style="background:linear-gradient(135deg,#16306b,#d4af6a)"></button>
@@ -275,7 +280,7 @@ function renderList(){
     if(r.date!==lastD){h+=`<div class="day">${dt(r.date,{weekday:'long',day:'numeric',month:'long'})}</div>`;lastD=r.date}
     const n=r.type==='net';
     h+=`<div class="item" data-ed="${r.id}"><div class="dot" style="background:color-mix(in srgb,var(${n?'--a':'--c'}) 22%,transparent)">${n?'💳':'💵'}</div>
-    <div class="m"><b>${fmt(r.amount)} ر.س</b><div>${n?'شبكة':'كاش'} • ${r.date}</div>${r.note?`<div class="n">📝 ${String(r.note).replace(/[<>&]/g,'')}</div>`:''}</div><span class="ed">✎</span></div>`;
+    <div class="m"><b>${fmt(r.amount)} ر.س</b><div>${n?'شبكة':'كاش'} • ${r.date}</div>${r.note?`<div class="n">📝 ${String(r.note).replace(/[<>&]/g,'')}</div>`:''}</div><i class="chev"></i></div>`;
   }
   $('#list').innerHTML=h;
 }

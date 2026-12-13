@@ -53,6 +53,8 @@ input::placeholder{color:var(--mut);opacity:.8}
 .chev{position:absolute;inset-inline-end:12px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none}
 .chev::after{content:"";width:6px;height:6px;border:solid var(--mut);border-width:2px 2px 0 0;border-radius:1px;transform:translateX(1.5px) rotate(-135deg)}
 .item .chev{position:static}
+.hd{gap:8px}.hd select{flex:1;min-width:0;background:var(--card2);color:var(--txt);border:2px solid transparent;border-radius:14px;padding:13px 6px;font:inherit;font-size:16px}
+.hd select:focus{outline:0;border-color:var(--a)}.hd select:nth-child(2){flex:1.7}
 .ver{text-align:center;color:var(--mut);font-size:12px;margin-top:12px}
 .toast.act{pointer-events:auto}
 .toast button{background:var(--a);color:#fff;border:0;border-radius:20px;padding:5px 14px;font:inherit;font-weight:700;margin-inline-start:10px;cursor:pointer}
@@ -162,6 +164,7 @@ input:focus{outline:0;border-color:var(--a)}
   <label>أو أدخل مبلغًا يدويًا</label>
   <input id="man" type="number" inputmode="decimal" placeholder="المبلغ">
   <label>التاريخ</label><input type="date" id="dt">
+  <div class="hd" id="dtH" style="display:none"><select id="dtD"></select><select id="dtM"></select><select id="dtY"></select></div>
   <label>ملاحظة (اختياري)</label><input id="note" placeholder="مثال: راتب، مكافأة">
   <button class="btn" id="doAdd">إضافة</button>
   <button class="btn alt" id="addClose">إغلاق</button>
@@ -173,6 +176,7 @@ input:focus{outline:0;border-color:var(--a)}
   <div class="seg" id="edType"><button data-v="net">💳 شبكة</button><button data-v="cash">💵 كاش</button></div>
   <label>المبلغ</label><input id="edAmt" type="number" inputmode="decimal">
   <label>التاريخ</label><input id="edDt" type="date">
+  <div class="hd" id="edDtH" style="display:none"><select id="edDtD"></select><select id="edDtM"></select><select id="edDtY"></select></div>
   <label>ملاحظة</label><input id="edNote">
   <button class="btn" id="edSave">حفظ التعديل</button>
   <button class="btn alt" id="edDel" style="color:var(--d)">🗑 حذف</button>
@@ -259,7 +263,24 @@ const DF={day:'numeric',month:'long',year:'numeric'};
 let CAL='gregory';try{CAL=localStorage.getItem('sv_cal')||'gregory'}catch(e){}
 const LOC=()=>'ar-SA-u-ca-'+CAL+'-nu-latn';
 const dt=(d,o)=>new Date(d+'T12:00:00').toLocaleDateString(LOC(),o);
-const mk=d=>dt(d,{month:'long',year:'numeric'});
+const mk=d=>dt(d,{month:'long',year:'numeric'})+' ('+dt(d,{month:'numeric'})+')';
+const HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
+const hparts=t=>{const o={};HF.formatToParts(t).forEach(p=>{if(p.type==='year'||p.type==='month'||p.type==='day')o[p.type]=parseInt(p.value)});return o};
+const gToH=g=>hparts(Date.parse(g+'T12:00:00Z'));
+function hToG(y,m,d){let t=Date.UTC(Math.round(y*.970229+621.5774),0,1,12);
+  for(let i=0;i<80;i++){const p=hparts(t);if(p.year===y&&p.month===m&&p.day===d)break;
+    const df=Math.round((p.year-y)*354.367+(p.month-m)*29.53+(p.day-d));t-=(df||(p.month!==m?(p.month>m?1:-1):(p.day>d?1:-1)))*864e5}
+  return new Date(t).toISOString().slice(0,10)}
+const mlen=(y,m)=>hparts(Date.parse(hToG(y,m,29)+'T12:00:00Z')+864e5).month===m?30:29;
+const HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+function fillH(id,y,m,d){const cy=gToH(today()).year,a=Math.min(y,cy-25),b=Math.max(y,cy+1),len=mlen(y,m);let o='';
+  for(let i=b;i>=a;i--)o+=`<option value="${i}">${i}</option>`;$('#'+id+'Y').innerHTML=o;
+  $('#'+id+'M').innerHTML=HM.map((n,i)=>`<option value="${i+1}">${n} (${i+1})</option>`).join('');
+  o='';for(let i=1;i<=len;i++)o+=`<option value="${i}">${i}</option>`;$('#'+id+'D').innerHTML=o;
+  $('#'+id+'Y').value=y;$('#'+id+'M').value=m;$('#'+id+'D').value=Math.min(d,len)}
+const writeH=id=>{$('#'+id).value=hToG(+$('#'+id+'Y').value,+$('#'+id+'M').value,+$('#'+id+'D').value)};
+function applyCalUI(){['dt','edDt'].forEach(id=>{const h=CAL!=='gregory';$('#'+id).style.display=h?'none':'';$('#'+id+'H').style.display=h?'flex':'none';
+  if(h){const g=gToH($('#'+id).value||today());fillH(id,g.year,g.month,g.day)}})}
 const syncCal=()=>document.querySelectorAll('#calSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===CAL));
 function render(){
   const goal=setting('goal'),prev=setting('prev'),net=sum('net'),cash=sum('cash'),tot=net+cash,all=tot+prev;
@@ -322,7 +343,9 @@ function applyTheme(m,p,save){
 function build(){
   applyTheme(document.documentElement.dataset.m,document.documentElement.dataset.p,false);
   syncCal();
-  $('#calSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;CAL=b.dataset.v;try{localStorage.setItem('sv_cal',CAL)}catch(x){}syncCal();render()};
+  ['dt','edDt'].forEach(id=>{const f=()=>{fillH(id,+$('#'+id+'Y').value,+$('#'+id+'M').value,+$('#'+id+'D').value);writeH(id)};
+    $('#'+id+'Y').onchange=f;$('#'+id+'M').onchange=f;$('#'+id+'D').onchange=()=>writeH(id)});
+  $('#calSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;CAL=b.dataset.v;try{localStorage.setItem('sv_cal',CAL)}catch(x){}syncCal();applyCalUI();render()};
   $('#updGo').onclick=()=>{wantRl=true;const w=swReg&&swReg.waiting;if(w)w.postMessage('SKIP_WAITING');else location.reload()};
   $('#chk').onclick=async()=>{if(!swReg)return toast('التحديث غير متاح في هذا الوضع');toast('جارٍ التحقق…');
     try{await swReg.update()}catch(x){}
@@ -335,7 +358,7 @@ function build(){
   $('#doAdd').onclick=()=>{const a=sel!==null?sel:$('#man').value;if(addEntry(a)){sel=null;$('#man').value='';updSel()}};
   $('#typeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;curType=b.dataset.v;
     document.querySelectorAll('#typeSeg button').forEach(x=>x.classList.toggle('on',x===b))};
-  $('#add').onclick=()=>{$('#dt').value=today();sel=null;$('#man').value='';updSel();open('#addBg')};
+  $('#add').onclick=()=>{$('#dt').value=today();applyCalUI();sel=null;$('#man').value='';updSel();open('#addBg')};
   $('#addClose').onclick=()=>close('#addBg');
     $('#gear').onclick=()=>{$('#sGoal').value=setting('goal');$('#sPrev').value=setting('prev');open('#setBg')};
   $('#setClose').onclick=()=>close('#setBg');
@@ -348,7 +371,7 @@ function build(){
   const edSeg=()=>document.querySelectorAll('#edType button').forEach(b=>b.classList.toggle('on',b.dataset.v===edT));
   $('#list').onclick=e=>{const b=e.target.closest('[data-ed]');if(!b)return;
     const r=q("SELECT id,amount/100.0 amount,type,date,note,created FROM entries WHERE id=?",[b.dataset.ed])[0];if(!r)return;
-    edId=r.id;edT=r.type;$('#edAmt').value=r.amount;$('#edDt').value=r.date;$('#edNote').value=r.note||'';edSeg();open('#edBg')};
+    edId=r.id;edT=r.type;$('#edAmt').value=r.amount;$('#edDt').value=r.date;applyCalUI();$('#edNote').value=r.note||'';edSeg();open('#edBg')};
   $('#edType').onclick=e=>{const b=e.target.closest('button');if(b){edT=b.dataset.v;edSeg()}};
   $('#edClose').onclick=()=>close('#edBg');
   $('#edBg').onclick=e=>{if(e.target.id==='edBg')close('#edBg')};
@@ -389,7 +412,7 @@ function build(){
       db.run("INSERT OR REPLACE INTO settings VALUES('goal',?),('prev',?)",[Math.round((+d.settings?.goal||0)*100),Math.round((+d.settings?.prev||0)*100)]);
       const pf=d.prefs||{},H=document.documentElement.dataset,okM=['light','dark'].includes(pf.mode),okP=['ink','orig','men','navy','women'].includes(pf.pal);
       if(okM||okP)applyTheme(okM?pf.mode:H.m,okP?pf.pal:H.p,true);
-      if(['gregory','islamic-umalqura'].includes(pf.cal)){CAL=pf.cal;try{localStorage.setItem('sv_cal',CAL)}catch(e){}syncCal()}
+      if(['gregory','islamic-umalqura'].includes(pf.cal)){CAL=pf.cal;try{localStorage.setItem('sv_cal',CAL)}catch(e){}syncCal();applyCalUI()}
       persist();render();close('#setBg');toast('تمت الاستعادة ✓');
     }catch(err){toast('ملف غير صالح')}
     e.target.value='';

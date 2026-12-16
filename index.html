@@ -427,6 +427,8 @@ function build(){
     e.target.value='';
   };
 }
+const APP_VER='2.6';
+try{if(!localStorage.getItem('sv_ver'))localStorage.setItem('sv_ver',APP_VER)}catch(e){}
 let swReg=null,wantRl=false,lastChk=0;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
@@ -454,7 +456,7 @@ function showNotice(){
     $('#un').innerHTML='<div class="uh" style="margin:0"><i>✓</i><b>تم تحديث التطبيق</b></div>';
     $('#un').classList.add('on');setTimeout(()=>$('#un').classList.remove('on'),3000)}catch(e){}
 }
-function updVer(){try{const v=localStorage.getItem('sv_ver');$('#ver').innerHTML=v?'Version <bdi dir="ltr">'+esc(v)+'</bdi>':''}catch(e){}}
+function updVer(){try{const v=localStorage.getItem('sv_ver')||APP_VER;$('#ver').innerHTML=v?'Version <bdi dir="ltr">'+esc(v)+'</bdi>':''}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 initDb().then(()=>{build();render();showNotice();checkUpdate();
   try{const le=+localStorage.getItem('sv_lastExp')||0,sn=+localStorage.getItem('sv_snooze')||0;

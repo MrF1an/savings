@@ -438,12 +438,10 @@ async function purgeLocal(){try{for(const k of await caches.keys()){const c=awai
 async function checkUpdate(){
   if(!navigator.onLine||Date.now()-lastChk<6e5)return;lastChk=Date.now();
   try{
-    const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).files;if(!v)return;
-    const old=JSON.parse(localStorage.getItem('sv_vers')||'null');
-    localStorage.setItem('sv_vers',JSON.stringify(v));
-    if(!old)return;
-    const ch=Object.keys(v).filter(f=>old[f]!==v[f]);if(!ch.length)return;
-    localStorage.setItem('sv_notice',JSON.stringify(ch.map(f=>[f,old[f]||'—',v[f]])));
+    const nv=String((await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).version||'');if(!nv)return;
+    const old=localStorage.getItem('sv_ver');localStorage.setItem('sv_ver',nv);
+    if(!old||old===nv)return;
+    localStorage.setItem('sv_notice','1');
     await purgeLocal();
     if(!swReg&&navigator.serviceWorker)swReg=(await navigator.serviceWorker.getRegistration())||null;
     let w=null;
@@ -452,11 +450,11 @@ async function checkUpdate(){
   }catch(e){}
 }
 function showNotice(){
-  try{const n=JSON.parse(localStorage.getItem('sv_notice')||'null');if(!n)return;localStorage.removeItem('sv_notice');
+  try{if(!localStorage.getItem('sv_notice'))return;localStorage.removeItem('sv_notice');
     $('#un').innerHTML='<div class="uh" style="margin:0"><i>✓</i><b>تم تحديث التطبيق</b></div>';
     $('#un').classList.add('on');setTimeout(()=>$('#un').classList.remove('on'),3000)}catch(e){}
 }
-function updVer(){try{const v=JSON.parse(localStorage.getItem('sv_vers')||'null');$('#ver').textContent=v?Object.entries(v).map(([f,x])=>f.replace(/\.(html|js|png|webmanifest)$/,'')+' '+x).join(' • '):''}catch(e){}}
+function updVer(){try{const v=localStorage.getItem('sv_ver');$('#ver').innerHTML=v?'Version <bdi dir="ltr">'+esc(v)+'</bdi>':''}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 initDb().then(()=>{build();render();showNotice();checkUpdate();
   try{const le=+localStorage.getItem('sv_lastExp')||0,sn=+localStorage.getItem('sv_snooze')||0;
